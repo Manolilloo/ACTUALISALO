@@ -1,0 +1,22 @@
+[package]
+name = "ventana"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "actualisalo"
+path = "src/main.rs"
+
+[features]
+catalogo-pruebas = ["nucleo/catalogo-pruebas"]
+propia-pruebas = ["nucleo/propia-pruebas"]
+
+[dependencies]
+nucleo = { path = "../nucleo" }
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "software-renderer-path", "accessibility", "unstable-winit-030"] }
+# Para esperar al refresco de la pantalla.
+windows = { version = "0.101", features = ["Wdk_Graphics_Direct3D", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[build-dependencies]
+slint-build = "1.19"

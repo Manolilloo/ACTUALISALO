@@ -1,0 +1,170 @@
+// Salo, la mascota y el logo. Se dibuja aquí con trazos, a cualquier tamaño, y cambia de cara según
+// lo que pasa. Solo se mueve con `vivo` (buscando o instalando): con la app quieta no gasta nada.
+import { Tema } from "estilo.slint";
+
+export enum Animo { dormido, buscando, atento, feliz, preocupado }
+
+export component Salo inherits Rectangle {
+    in property <length> lado: 96px;
+    in property <Animo> animo: Animo.atento;
+    in property <bool> vivo;
+    // Escala: el dibujo está hecho sobre 256 puntos.
+    property <float> e: lado / 256px;
+    property <length> trazo: max(1.5px, 8px * e);
+
+    // Mientras trabaja, rebota y mira de un lado a otro.
+    // Solo lee el reloj de animación cuando está vivo: si no, Slint no pide ni una imagen más.
+    property <float> va: root.vivo ? (1 - cos(animation-tick() / 1ms * 0.2deg)) / 2 : 0;
+    property <length> rebote: root.vivo ? -10px * e * va : 0px;
+    property <length> mira: root.animo == Animo.buscando ? (va * 2 - 1) * 9px * e : root.animo == Animo.preocupado ? 0px : 3px * e;
+    property <length> mira-y: root.animo == Animo.buscando ? 0px : root.animo == Animo.preocupado ? 4px * e : -7px * e;
+
+    width: lado;
+    height: lado;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    accessible-role: none;
+
+    // Sombra dura bajo el cuerpo, como las pegatinas. No rebota: así se ve que salta.
+    Rectangle {
+        x: 46px * e;
+        y: 226px * e;
+        width: 164px * e;
+        height: 18px * e;
+        border-radius: 9px * e;
+        background: Tema.oscuro ? #00000066 : #1d0f5c26;
+    }
+
+    cuerpo := Rectangle {
+        y: root.rebote;
+        // El tupé: una flecha hacia arriba, el gesto de «subir de versión».
+        Path {
+            width: root.lado;
+            height: root.lado;
+            viewbox-width: 256;
+            viewbox-height: 256;
+            commands: "M 128 30 L 154 66 L 140 66 L 140 86 L 116 86 L 116 66 L 102 66 Z";
+            fill: Tema.menta;
+            stroke: Tema.contorno;
+            stroke-width: root.trazo * 0.9;
+        }
+        Path {
+            width: root.lado;
+            height: root.lado;
+            viewbox-width: 256;
+            viewbox-height: 256;
+            commands: "M 128 78 C 192 78 226 124 226 172 C 226 212 190 234 128 234 C 66 234 30 212 30 172 C 30 124 64 78 128 78 Z";
+            fill: #6c47ff;
+            stroke: Tema.contorno;
+            stroke-width: root.trazo;
+        }
+        // Brillo de pegatina arriba a la izquierda.
+        Path {
+            width: root.lado;
+            height: root.lado;
+            viewbox-width: 256;
+            viewbox-height: 256;
+            commands: "M 62 140 C 70 116 90 100 114 94";
+            stroke: #ffffff8c;
+            stroke-width: root.trazo * 1.1;
+        }
+        // Mejillas.
+        for m in [62, 172]: Rectangle {
+            x: m * 1px * root.e;
+            y: 186px * root.e;
+            width: 26px * root.e;
+            height: 15px * root.e;
+            border-radius: 7.5px * root.e;
+            background: root.animo == Animo.preocupado ? #ff7ac400 : #ff7ac4c7;
+        }
+
+        // Ojos abiertos: atento, buscando y preocupado.
+        if root.animo == Animo.atento || root.animo == Animo.buscando || root.animo == Animo.preocupado: Rectangle {
+            for o in [70, 138]: Rectangle {
+                x: o * 1px * root.e;
+                y: 120px * root.e;
+                width: 48px * root.e;
+                height: 58px * root.e;
+                border-radius: 24px * root.e;
+                background: white;
+                border-width: root.trazo * 0.75;
+                border-color: Tema.contorno;
+                Rectangle {
+                    x: (parent.width - self.width) / 2 + root.mira;
+                    y: (parent.height - self.height) / 2 + root.mira-y;
+                    width: 22px * root.e;
+                    height: 22px * root.e;
+                    border-radius: 11px * root.e;
+                    background: Tema.contorno;
+                    Rectangle { x: 12px * root.e; y: 4px * root.e; width: 7px * root.e; height: 7px * root.e; border-radius: 3.5px * root.e; background: white; }
+                }
+            }
+        }
+        // Cejas de preocupación.
+        if root.animo == Animo.preocupado: Path {
+            width: root.lado;
+            height: root.lado;
+            viewbox-width: 256;
+            viewbox-height: 256;
+            commands: "M 72 112 L 112 102 M 184 112 L 144 102";
+            stroke: Tema.contorno;
+            stroke-width: root.trazo * 0.9;
+        }
+        // Ojos cerrados (dormido) o sonrientes (feliz).
+        if root.animo == Animo.dormido || root.animo == Animo.feliz: Path {
+            width: root.lado;
+            height: root.lado;
+            viewbox-width: 256;
+            viewbox-height: 256;
+            commands: root.animo == Animo.feliz ? "M 74 158 Q 94 128 114 158 M 142 158 Q 162 128 182 158" : "M 74 150 Q 94 166 114 150 M 142 150 Q 162 166 182 150";
+            stroke: Tema.contorno;
+            stroke-width: root.trazo;
+        }
+        // Boca.
+        Path {
+            width: root.lado;
+            height: root.lado;
+            viewbox-width: 256;
+            viewbox-height: 256;
+            commands: root.animo == Animo.feliz ? "M 104 194 Q 128 222 152 194 Z"
+                : root.animo == Animo.preocupado ? "M 110 206 Q 128 196 146 206"
+                : root.animo == Animo.dormido ? "M 120 200 Q 128 206 136 200"
+                : root.animo == Animo.buscando ? "M 118 200 Q 128 210 138 200"
+                : "M 110 198 Q 128 214 146 198";
+            fill: root.animo == Animo.feliz ? Tema.contorno : transparent;
+            stroke: Tema.contorno;
+            stroke-width: root.trazo * 0.9;
+        }
+    }
+
+    // Dormido: tres zetas que suben. Quietas si no hay que moverse.
+    if root.animo == Animo.dormido: Text {
+        x: 186px * root.e;
+        y: 52px * root.e;
+        text: "z z";
+        font-family: Tema.letra-titulo;
+        font-weight: 800;
+        font-size: max(9px, 34px * root.e);
+        color: Tema.azul-texto;
+    }
+}
+
+// La marca: Salo pequeño junto al nombre.
+export component Marca inherits HorizontalLayout {
+    in property <length> lado: 34px;
+    in property <length> letra: 18px;
+    in property <string> nombre;
+    spacing: 9px;
+    alignment: start;
+    VerticalLayout { alignment: center; Salo { lado: root.lado; animo: Animo.atento; } }
+    Text {
+        text: root.nombre;
+        vertical-alignment: center;
+        font-family: Tema.letra-titulo;
+        font-size: root.letra;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+        color: Tema.tinta;
+        accessible-role: none;
+    }
+}

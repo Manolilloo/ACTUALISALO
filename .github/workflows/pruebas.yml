@@ -1,0 +1,52 @@
+# Compila y pasa las pruebas automáticas en un Windows de GitHub. No instala ni publica nada.
+name: Pruebas
+on:
+  push:
+    branches: [main]
+    paths: ["crates/**", "Cargo.*", ".cargo/**", "recursos/**", ".github/workflows/**"]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ hashFiles('Cargo.lock', 'crates/*/Cargo.toml') }}-
+          restore-keys: cargo-
+      # Vienen guardadas de la vuelta anterior: que no se confundan con las de ahora.
+      - run: if (Test-Path target/capturas) { Remove-Item -Recurse target/capturas }
+      - name: La ventana
+        run: cargo test -p ventana --locked
+      - name: Imágenes de la ventana
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas
+          path: |
+            target/capturas/*.bmp
+            target/capturas/medidas.txt
+          retention-days: 3
+          if-no-files-found: ignore
+      - run: cargo test --workspace --locked --no-fail-fast
+      # También si algo falla: así la siguiente vuelta no empieza de cero.
+      - if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ hashFiles('Cargo.lock', 'crates/*/Cargo.toml') }}-${{ github.run_id }}

@@ -1,0 +1,27 @@
+actualisalo-cli: busca actualizaciones e instala las que digas.
+
+  buscar [--forzar] [--eventos] [--solo winget,nvidia]
+                                Busca y saca el resultado. Ctrl+C cancela.
+  ultimo                        Último resultado guardado.
+  actualizar <id>... | --recomendadas
+                                Enseña lo que haría con lo último que se buscó. No instala nada...
+      --si                      ...salvo con esto. Puede pedir permiso de administrador una vez.
+      --salto <id>              Incluye y acepta un salto de rama.
+      --omitir <id>             Deja fuera una, por ejemplo porque está abierta.
+      --con-abiertas            Sigue aunque haya apps abiertas. La Store cierra las suyas.
+      --sin-punto               Acepta drivers aunque no se pueda crear un punto de restauración.
+      --eventos                 Va contando cómo va. Ctrl+C cancela lo que no haya empezado.
+  historial [n]                 Lo que se ha actualizado.
+  pendiente                     Comprueba lo que quedó a medias o esperando un reinicio.
+  inventario [--todo]           Lo instalado; --todo incluye lo oculto.
+  proveedores                   Qué puede hacer cada proveedor.
+  politica                      Políticas guardadas.
+  politica <id> excluir | posponer <días> | fijar <versión> | canal beta|estable | quitar
+  ajuste                        Preferencias.
+  ajuste nvidia game_ready|studio
+  ajuste espera_dias <días>
+  ajuste portables <carpeta>|ninguna
+  abrir nvidia|store|windows-update|icue|razer|msi-center
+
+La salida es JSON. Códigos: 0 bien, 1 error, 2 algo no ha salido bien, 3 cancelada.
+ACTUALISALO_DATOS cambia la carpeta de datos (por defecto %LOCALAPPDATA%\ACTUALISALO).

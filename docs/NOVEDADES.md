@@ -1,0 +1,12 @@
+# Novedades
+
+Al publicar, cada apartado sale como notas de esa versión, y la app las enseña al actualizarse.
+
+## 0.3.0
+
+- Se actualiza sola: baja la versión nueva y la pone al cerrar
+- Diseño nuevo con Salo, y ajustes de colores, animaciones y rendimiento
+- «Actualizar» empieza con un solo clic si no hay nada que decidir
+- Cierra por ti las apps abiertas, sin forzarlas
+- Une a mano programas con WinGet o con GitHub
+- Arreglada la comprobación de Microsoft Store

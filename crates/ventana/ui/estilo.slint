@@ -1,0 +1,149 @@
+// Identidad «Salo»: colores, letra, formas y movimiento de toda la ventana.
+//
+// Sale del logo: un bichito uva con contorno de tinta, tupé menta en forma de flecha y mejillas rubor.
+// Todo lo que se toca parece una pegatina: relleno plano, contorno de tinta y sombra dura desplazada.
+import { Palette } from "std-widgets.slint";
+
+export global T {
+    pure callback t(string) -> string;
+}
+
+// Las luces del fondo, ya pintadas en imágenes: calcular un degradado redondo en cada imagen era lo más lento.
+export global Pintura {
+    // Ancho, alto y escala, en puntos de pantalla; el color de base y las tres luces.
+    pure callback fondo(float, float, float, color, color, color, color) -> image;
+    in property <image> mancha;
+}
+
+// Dónde está el ratón, en coordenadas de la ventana. Fuera de ella, muy lejos.
+export global Luz {
+    in-out property <length> x: -2000px;
+    in-out property <length> y: -2000px;
+}
+
+// Símbolos de «Segoe Fluent Icons», que ya viene con Windows 11: un solo estilo de iconos.
+export global Simbolo {
+    out property <string> bajar: "\u{e896}";
+    out property <string> buscar: "\u{e721}";
+    out property <string> otra: "\u{e72c}";
+    out property <string> cruz: "\u{e711}";
+    out property <string> hecho: "\u{e73e}";
+    out property <string> reloj: "\u{e81c}";
+    out property <string> ajustes: "\u{e713}";
+    out property <string> carpeta: "\u{e8b7}";
+    out property <string> mas: "\u{e710}";
+    out property <string> menos: "\u{e738}";
+    out property <string> subir: "\u{e74a}";
+    out property <string> escudo: "\u{ea18}";
+    out property <string> aviso: "\u{e7ba}";
+}
+
+export global Tema {
+    // Ajustes > Apariencia. Tema: 0 el de Windows, 1 claro, 2 oscuro. Acento: 0 uva, 1 mar, 2 chicle, 3 bosque.
+    in-out property <int> preferencia;
+    in-out property <int> acento;
+    out property <bool> oscuro: preferencia == 2 ? true : preferencia == 1 ? false : Palette.color-scheme == ColorScheme.dark;
+
+    // ---- Marca ----
+    // «Uva» es el color de acento: lo elegido, lo marcado y el lateral. Se puede cambiar en Ajustes.
+    out property <color> uva: acento == 1 ? #2f6bff : acento == 2 ? #e8459b : acento == 3 ? #1f9e6a : #6c47ff;
+    out property <color> uva-alta: uva.brighter(25%);
+    out property <color> uva-honda: uva.darker(25%);
+    out property <color> menta: #3ef0b0;
+    out property <color> menta-alta: #7af7c9;
+    out property <color> menta-honda: #16c088;
+    // El texto sobre menta: menta muy oscura, no negro.
+    out property <color> menta-tinta: #073d2b;
+    out property <color> rubor: #ff7ac4;
+
+    // ---- Fondo: papel lila y tres luces muy suaves ----
+    out property <color> base: oscuro ? #110b2b : #f1ecff;
+    out property <color> luz-azul: oscuro ? #34209a : #d2c4ff;
+    out property <color> luz-rosa: oscuro ? #57184a : #ffd6ec;
+    out property <color> luz-verde: oscuro ? #0c4d3f : #c2f6e2;
+
+    // ---- Texto ----
+    out property <color> tinta: oscuro ? #f4f1ff : #1d0f5c;
+    out property <color> suave: oscuro ? #bdb3e8 : #5a4c94;
+    out property <color> azul-texto: oscuro ? #b4a2ff : #5631f0;
+    out property <color> bien: oscuro ? #6ff0b0 : #0b7a48;
+    out property <color> cuidado: oscuro ? #ffc861 : #8a4f00;
+    out property <color> mal: oscuro ? #ff9db2 : #b80f35;
+
+    // ---- Pegatinas ----
+    // El contorno y la sombra dura: tinta en claro, casi negro en oscuro.
+    out property <color> contorno: oscuro ? #050210 : #1d0f5c;
+    out property <color> sombra-dura: oscuro ? #050210 : #1d0f5c;
+    out property <color> superficie: oscuro ? #221a52 : #ffffff;
+    out property <color> superficie-alta: oscuro ? #2c2266 : #f8f5ff;
+    // Lo que se rellena va hundido: campos, casillas vacías, raíles.
+    out property <color> hueco: oscuro ? #150e38 : #e9e2ff;
+    out property <color> linea: oscuro ? #ffffff17 : #1d0f5c1a;
+    out property <color> elegida: oscuro ? #8a6dff38 : #6c47ff1f;
+    out property <color> encima: oscuro ? #ffffff0d : #6c47ff0d;
+    // El panel del detalle cuando tapa la lista.
+    out property <color> macizo: oscuro ? #1c1546 : #fbf9ff;
+    out property <color> foco-filo: oscuro ? #b4a2ff : #6c47ff;
+    // Tecla normal (botones secundarios).
+    out property <color> tecla: oscuro ? #2f2570 : #ffffff;
+    out property <color> tecla-viva: oscuro ? #3a2e86 : #f4f0ff;
+    // Compatibilidad: lo que aún se llama por su nombre antiguo.
+    out property <color> vidrio: superficie;
+    out property <color> sombra: oscuro ? #00000080 : #1d0f5c33;
+    out property <color> aro: oscuro ? #8e84c4 : #7b6fb3;
+
+    // ---- Formas ----
+    out property <length> borde: 2px;
+    out property <length> radio-chico: 10px;
+    out property <length> radio-control: 14px;
+    out property <length> radio-tarjeta: 22px;
+    out property <length> radio-panel: 28px;
+    // Sombra dura: la tarjeta «flota» unos puntos sobre el papel.
+    out property <length> alza-tarjeta: 4px;
+    out property <length> alza-boton: 4px;
+
+    // ---- Letra ----
+    out property <string> letra-titulo: "Segoe UI Variable Display";
+    out property <string> letra: "Segoe UI Variable Text";
+}
+
+// Movimiento compartido. Slint no acepta variables en `easing`: las curvas se escriben siempre igual.
+//   toque:   90 ms ease-out al hundirse; al soltar, spring(0.45) en 280 ms.
+//   pop:     spring(0.55) en 340 ms (casillas, números, la marca de hecho).
+//   desliza: spring(0.25) en 420 ms (indicador del lateral, opciones).
+//   entra:   cubic-bezier(0.22, 1, 0.36, 1) en 420 ms, con 40 ms de escalón entre filas.
+//   panel:   spring(0.12) en 480 ms (el detalle que entra por la derecha).
+//   Salo:    solo se mueve mientras busca o instala; quieto, nada se anima.
+export global Movimiento {
+    // Animaciones mínimas: por Ajustes o por «Efectos de animación» apagado en Windows.
+    in-out property <bool> quieto;
+    out property <duration> toque: 90ms;
+    out property <duration> suelta: 280ms;
+    out property <duration> pop: 340ms;
+    out property <duration> desliza: 420ms;
+    out property <duration> entra: 420ms;
+    out property <duration> panel: 480ms;
+}
+
+export component Icono inherits Text {
+    font-family: "Segoe Fluent Icons";
+    font-size: 16px;
+    color: Tema.tinta;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+    accessible-role: none;
+}
+
+// Texto que solo se ve: el lector de pantalla lee el nombre completo de quien lo contiene.
+export component Letra inherits Text {
+    color: Tema.tinta;
+    font-size: 15px;
+    font-family: Tema.letra;
+    accessible-role: none;
+}
+
+// Lo que se puede quitar desde Ajustes.
+export global Gusto {
+    in-out property <bool> salo: true;
+    in-out property <bool> compacta;
+}

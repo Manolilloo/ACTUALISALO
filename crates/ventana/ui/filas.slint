@@ -1,0 +1,243 @@
+// Las filas de la lista y las de un lote o del historial.
+import { Gusto, Movimiento, Pintura, Simbolo, Tema, Icono, Letra } from "estilo.slint";
+import { Boton, Casilla, Cristal, Ficha, Pulsable } from "piezas.slint";
+
+export struct FilaUi {
+    id: string,
+    nombre: string,
+    versiones: string,
+    categoria: string,
+    riesgo: string,
+    // 0 bajo, 1 medio, 2 alto.
+    nivel: int,
+    nota: string,
+    accesible: string,
+    marcar: string,
+    boton: string,
+    inicial: string,
+    // Símbolo en vez de inicial, para Windows y los drivers.
+    icono: string,
+    tono: color,
+    // El icono del programa, si se ha encontrado.
+    imagen: image,
+    // Cabecera de grupo: solo usa `nombre`.
+    cabecera: bool,
+    // Extremos de la tarjeta de su grupo.
+    primera: bool,
+    ultima: bool,
+    marcada: bool,
+    marcable: bool,
+    elegida: bool,
+    // Para que entren una detrás de otra.
+    orden: int,
+}
+
+// Una orden al revisar, en marcha, en el resumen o en el historial.
+export struct PasoUi {
+    id: string,
+    nombre: string,
+    versiones: string,
+    estado: string,
+    accesible: string,
+    // Texto de la casilla para el lector de pantalla; vacío si no lleva.
+    marcar: string,
+    marcada: bool,
+    // 0 en espera, 1 bien, 2 en marcha, 3 con problemas.
+    nivel: int,
+    inicial: string,
+    // Símbolo en vez de inicial, para Windows y los drivers.
+    icono: string,
+    tono: color,
+    // El icono del programa, si se ha encontrado.
+    imagen: image,
+    cabecera: bool,
+    primera: bool,
+    ultima: bool,
+}
+
+export component Titulo inherits Letra {
+    font-family: Tema.letra-titulo;
+    font-size: 18px;
+    font-weight: 800;
+    overflow: elide;
+}
+
+export component Fila inherits Rectangle {
+    in property <FilaUi> datos;
+    // De 0 a 1 mientras llegan los resultados.
+    in property <float> llegada: 1;
+    callback pulsada();
+    callback marcar(bool);
+    callback abrir();
+    callback enfocada();
+
+    property <bool> estrecha: root.width < 600px;
+    property <float> entrada: clamp(llegada * 2 - min(datos.orden, 10) * 0.1, 0, 1);
+    property <color> tono-riesgo: datos.nivel == 2 ? Tema.mal : datos.nivel == 1 ? Tema.cuidado : Tema.bien;
+
+    height: datos.cabecera ? 48px : (Gusto.compacta ? 52px : 66px) + (estrecha ? 18px : 0px) + (datos.nota != "" ? 18px : 0px);
+    // Una sola parada con nombre completo para el lector de pantalla.
+    accessible-role: list-item;
+    accessible-label: datos.accesible;
+    accessible-item-selected: datos.elegida;
+    accessible-action-default => { if (!root.datos.cabecera) { root.pulsada(); } }
+
+    if datos.cabecera: Titulo {
+        x: 14px;
+        y: 17px + 22px * pow(1 - root.entrada, 3);
+        width: root.width - 40px;
+        opacity: root.entrada;
+        text: datos.nombre;
+    }
+    if !datos.cabecera: Cristal {
+        x: 8px;
+        y: 22px * pow(1 - root.entrada, 3);
+        width: root.width - 24px;
+        height: root.height;
+        opacity: root.entrada;
+        radio: 22px;
+        arriba: datos.primera;
+        abajo: datos.ultima;
+        if !datos.primera: Rectangle { x: Gusto.compacta ? 62px : 72px; y: 0; width: parent.width - self.x - 14px; height: 1px; background: Tema.linea; }
+        Rectangle {
+            x: 5px;
+            y: 4px;
+            width: parent.width - 10px;
+            height: parent.height - 8px;
+            border-radius: 17px;
+            background: datos.elegida ? Tema.elegida : principal.encima ? Tema.hueco : transparent;
+            animate background { duration: 160ms; }
+        }
+        principal := Pulsable {
+            x: 5px;
+            y: 4px;
+            width: parent.width - 10px;
+            height: parent.height - 8px;
+            radio: 17px;
+            con-espacio: false;
+            pulsado => { root.pulsada(); }
+            espacio => { if (datos.marcable) { root.marcar(!datos.marcada); } }
+            enfocado => { root.enfocada(); }
+        }
+        HorizontalLayout {
+            padding-left: 13px;
+            padding-right: 10px;
+            spacing: 13px;
+            Rectangle {
+                width: Gusto.compacta ? 36px : 46px;
+                Ficha {
+                    lado: Gusto.compacta ? 36px : 46px;
+                    y: (parent.height - self.height) / 2 - (principal.encima ? 3px : 0px);
+                    tono: datos.tono;
+                    inicial: datos.inicial;
+                    icono: datos.icono;
+                    imagen: datos.imagen;
+                    animate y { duration: 200ms; easing: ease-out; enabled: !Movimiento.quieto; }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 1px;
+                horizontal-stretch: 1;
+                Letra { text: datos.nombre; overflow: elide; font-size: 16px; font-weight: 600; }
+                if datos.versiones != "": Letra { text: datos.versiones; overflow: elide; font-size: 13px; color: Tema.suave; }
+                if root.estrecha: Letra { text: datos.riesgo + ", " + datos.categoria; overflow: elide; font-size: 13px; color: root.tono-riesgo; }
+                if datos.nota != "": Letra { text: datos.nota; overflow: elide; font-size: 13px; color: Tema.suave; }
+            }
+            if !root.estrecha: VerticalLayout {
+                alignment: center;
+                width: 124px;
+                Letra { text: datos.riesgo; overflow: elide; horizontal-alignment: right; font-size: 13px; font-weight: 600; color: root.tono-riesgo; }
+                Letra { text: datos.categoria; overflow: elide; horizontal-alignment: right; font-size: 13px; color: Tema.suave; }
+            }
+            if datos.marcable: VerticalLayout {
+                alignment: center;
+                Casilla { marcada: datos.marcada; texto: datos.marcar; pulsado => { root.marcar(!datos.marcada); } enfocado => { root.enfocada(); } }
+            }
+            if datos.boton != "": VerticalLayout {
+                alignment: center;
+                Boton { texto: datos.boton; letra: 13px; pulsado => { root.abrir(); } enfocado => { root.enfocada(); } }
+            }
+        }
+    }
+}
+
+export component Paso inherits Rectangle {
+    in property <PasoUi> datos;
+    callback marcar(bool);
+    callback enfocada();
+    property <length> derecha: datos.marcar != "" ? 66px : datos.nivel == 1 || datos.nivel == 3 ? 50px : 16px;
+
+    // Aquí el porqué de un fallo se lee entero: la fila crece con su texto.
+    height: datos.cabecera ? 48px : max(Gusto.compacta ? 52px : 66px, textos.preferred-height + (Gusto.compacta ? 12px : 20px));
+    accessible-role: list-item;
+    accessible-label: datos.accesible;
+
+    if datos.cabecera: Titulo { x: 14px; y: 17px; width: root.width - 40px; text: datos.nombre; }
+    if !datos.cabecera: Cristal {
+        x: 8px;
+        width: root.width - 24px;
+        height: root.height;
+        radio: 22px;
+        arriba: datos.primera;
+        abajo: datos.ultima;
+        if !datos.primera: Rectangle { x: 72px; y: 0; width: parent.width - 86px; height: 1px; background: Tema.linea; }
+        // Mientras instala, una luz recorre la fila que toca. Solo se mueve entonces.
+        if datos.nivel == 2: Rectangle {
+            x: 5px;
+            y: 4px;
+            width: parent.width - 10px;
+            height: parent.height - 8px;
+            border-radius: 17px;
+            background: Tema.elegida;
+            clip: true;
+            if !Movimiento.quieto: Image {
+                property <float> va: 0;
+                x: self.va * parent.width - 130px;
+                y: (parent.height - 260px) / 2;
+                width: 260px;
+                height: 260px;
+                opacity: 0.45;
+                source: Pintura.mancha;
+                colorize: Tema.foco-filo;
+                accessible-role: none;
+                animate va { duration: 1700ms; easing: ease-in-out; iteration-count: -1; direction: alternate; }
+                init => { self.va = 1; }
+            }
+        }
+        Ficha { x: 13px; y: (parent.height - self.height) / 2; lado: Gusto.compacta ? 36px : 46px; tono: datos.tono; inicial: datos.inicial; icono: datos.icono; imagen: datos.imagen; }
+        if datos.marcar != "": Casilla {
+            x: parent.width - self.width - 12px;
+            y: (parent.height - self.height) / 2;
+            marcada: datos.marcada;
+            texto: datos.marcar;
+            pulsado => { root.marcar(!datos.marcada); }
+            enfocado => { root.enfocada(); }
+        }
+        if datos.marcar == "" && (datos.nivel == 1 || datos.nivel == 3): Icono {
+            x: parent.width - 40px;
+            width: 24px;
+            height: 100%;
+            text: datos.nivel == 1 ? Simbolo.hecho : "\u{e7ba}";
+            color: datos.nivel == 1 ? Tema.bien : Tema.mal;
+            font-size: 18px;
+        }
+    }
+    textos := VerticalLayout {
+        visible: !datos.cabecera;
+        x: 80px;
+        y: (root.height - self.height) / 2;
+        width: root.width - 24px - 72px - root.derecha;
+        height: self.preferred-height;
+        spacing: 1px;
+        Letra { text: datos.nombre; overflow: elide; font-size: 16px; font-weight: 600; }
+        if datos.versiones != "": Letra { text: datos.versiones; overflow: elide; font-size: 13px; color: Tema.suave; }
+        if datos.estado != "": Letra {
+            text: datos.estado;
+            wrap: word-wrap;
+            font-size: 13px;
+            font-weight: datos.nivel == 0 ? 400 : 600;
+            color: datos.nivel == 3 ? Tema.mal : datos.nivel == 2 ? Tema.azul-texto : datos.nivel == 1 ? Tema.bien : Tema.suave;
+        }
+    }
+}

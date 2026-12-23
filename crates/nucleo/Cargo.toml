@@ -1,0 +1,57 @@
+[package]
+name = "nucleo"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Motor de ACTUALISALO: inventario, identidad, proveedores, políticas y caché"
+
+[lib]
+doctest = false
+
+[features]
+catalogo-pruebas = ["instalar/catalogo-pruebas"]
+# Versiones propias desde una carpeta, para probar que se actualiza sola. Nunca se publica con esto.
+propia-pruebas = []
+
+[dependencies]
+winget-com = { path = "../winget-com" }
+instalar = { path = "../instalar" }
+windows-core.workspace = true
+windows-collections.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rusqlite = { version = "0.44", features = ["bundled"] }
+
+[dependencies.windows]
+version = "0.101"
+features = [
+    "ApplicationModel",
+    "ApplicationModel_Core",
+    "Foundation_Collections",
+    "Management_Deployment",
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Networking_WinHttp",
+    "Networking_Connectivity",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_Storage_Packaging_Appx",
+    "Win32_System_Com",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_IO",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_System_UpdateAgent",
+    "Win32_System_Variant",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+]
+
+[dev-dependencies]
+rusqlite = { version = "0.44", features = ["bundled"] }

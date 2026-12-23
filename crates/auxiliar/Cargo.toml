@@ -1,0 +1,38 @@
+[package]
+name = "auxiliar"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Proceso con permisos de administrador de ACTUALISALO. Solo hace lo que admite el protocolo"
+
+[[bin]]
+name = "actualisalo-auxiliar"
+path = "src/main.rs"
+
+[features]
+catalogo-pruebas = ["instalar/catalogo-pruebas"]
+
+[dependencies]
+instalar = { path = "../instalar" }
+windows-core.workspace = true
+
+[dependencies.windows]
+version = "0.101"
+features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Ole",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+    "Win32_System_UpdateAgent",
+    "Win32_System_Variant",
+    "Win32_System_Wmi",
+    "Win32_System_Rpc",
+    "Win32_System_SystemInformation",
+    "Win32_System_Time",
+    "Win32_UI_Shell",
+]

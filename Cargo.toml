@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = ["crates/nucleo", "crates/instalar", "crates/auxiliar", "crates/cli", "crates/ventana", "crates/winget-com"]
+exclude = ["herramientas"]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+windows-core = "0.101"
+windows-collections = "0.101"
+windows-future = "0.101"
+windows-reference = "0.101"
+windows-time = "0.101"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+# Tamaño antes que velocidad, salvo en lo que dibuja la ventana.
+opt-level = "s"
+
+[profile.release.package]
+i-slint-core.opt-level = 3
+i-slint-renderer-software.opt-level = 3
+swash.opt-level = 3
+zeno.opt-level = 3
+skrifa.opt-level = 3
+softbuffer.opt-level = 3
+
+# Las pruebas dibujan la ventana: que lo que pinta vaya a una velocidad parecida a la real.
+[profile.dev.package]
+i-slint-core.opt-level = 3
+i-slint-renderer-software.opt-level = 3
+ventana.opt-level = 2

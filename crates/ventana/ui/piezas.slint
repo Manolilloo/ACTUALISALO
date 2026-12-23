@@ -1,0 +1,371 @@
+// Piezas sueltas con el estilo pegatina: placa, botones, casilla, ficha, campo de texto y opciones.
+// Todo es plano: contorno de tinta y sombra dura desplazada. Nada de degradados ni desenfoques: es
+// lo más barato de dibujar con el dibujante por software.
+import { Movimiento, Simbolo, Tema, Icono, Letra } from "estilo.slint";
+
+// Placa de papel con contorno y sombra dura. Una fila dentro de un grupo solo redondea los extremos,
+// y la sombra solo asoma bajo el último.
+export component Cristal inherits Rectangle {
+    in property <length> radio: Tema.radio-tarjeta;
+    in property <color> relleno: Tema.superficie;
+    in property <bool> arriba: true;
+    in property <bool> abajo: true;
+    in property <bool> con-sombra: true;
+    property <length> sobra: root.radio + 6px;
+
+    if root.abajo && root.con-sombra: Rectangle {
+        y: Tema.alza-tarjeta;
+        height: root.height;
+        border-top-left-radius: root.arriba ? root.radio : 0;
+        border-top-right-radius: root.arriba ? root.radio : 0;
+        border-bottom-left-radius: root.radio;
+        border-bottom-right-radius: root.radio;
+        background: Tema.sombra-dura;
+    }
+    Rectangle {
+        clip: !root.arriba || !root.abajo;
+        Rectangle {
+            y: root.arriba ? 0 : -root.sobra;
+            height: root.height + (root.arriba ? 0 : root.sobra) + (root.abajo ? 0 : root.sobra);
+            border-radius: root.radio;
+            background: root.relleno;
+            border-width: Tema.borde;
+            border-color: Tema.contorno;
+        }
+    }
+    @children
+}
+
+// Todo lo que se pulsa: ratón, teclado y anillo de foco, que solo sale al usar el tabulador.
+export component Pulsable {
+    in property <bool> activo: true;
+    in property <bool> con-espacio: true;
+    in property <length> radio: Tema.radio-control;
+    out property <bool> encima: toque.has-hover && activo;
+    out property <bool> hundido: toque.pressed && activo;
+    callback pulsado();
+    callback espacio();
+    callback enfocado();
+
+    @children
+
+    toque := TouchArea {
+        enabled: root.activo;
+        clicked => { foco.focus(); root.pulsado(); }
+    }
+    foco := FocusScope {
+        property <bool> anillo;
+        enabled: root.activo;
+        // Está por encima: si no, se quedaría con el primer clic.
+        focus-on-click: false;
+        focus-gained(por) => { self.anillo = por == FocusReason.tab-navigation; if (self.anillo) { root.enfocado(); } }
+        key-pressed(e) => {
+            if (e.text == Key.Return) { root.pulsado(); return accept; }
+            if (e.text == " ") {
+                if (root.con-espacio) { root.pulsado(); } else { root.espacio(); }
+                return accept;
+            }
+            return reject;
+        }
+    }
+    // Anillo de foco: doble, para que se vea sobre cualquier fondo.
+    if foco.has-focus && foco.anillo: Rectangle {
+        x: -4px;
+        y: -4px;
+        width: root.width + 8px;
+        height: root.height + 8px;
+        border-width: 3px;
+        border-radius: root.radio + 4px;
+        border-color: Tema.foco-filo;
+    }
+}
+
+// Botones. `clase`: "" tecla normal, "accion" (menta: lo siguiente que hay que hacer, uno por
+// pantalla), "marca" (uva), "fantasma" (sin relleno) y "peligro". `grande` es la acción principal.
+export component Boton inherits Pulsable {
+    in property <string> texto;
+    // Lo que oye quien usa lector de pantalla, si el texto no basta.
+    in property <string> leido: numero == "" ? texto : texto + " " + numero;
+    in property <string> icono;
+    in property <string> numero;
+    in property <bool> grande;
+    in property <string> clase: grande ? "accion" : "";
+    in property <length> letra: grande ? 17px : 14px;
+    in property <length> alto: grande ? 50px : 38px;
+    in property <length> ancho: max(grande ? 132px : 40px, rotulo.preferred-width + (texto == "" ? 0px : grande ? 56px : 30px) + (numero == "" ? 0px : max(letra + 10px, cifra.preferred-width + 14px) + 10px));
+    property <bool> plano: clase == "fantasma";
+    property <length> alza: !root.activo || plano ? 0px : grande ? 5px : Tema.alza-boton;
+    // Encima se levanta un punto; al pulsar se apoya en su sombra.
+    property <length> sube: root.hundido ? alza : root.encima && !plano ? -1px : 0px;
+    animate sube { duration: 280ms; easing: spring(0.45); enabled: !Movimiento.quieto; }
+    property <color> relleno: !root.activo ? Tema.hueco
+        : clase == "accion" ? (root.encima ? Tema.menta-alta : Tema.menta)
+        : clase == "marca" ? (root.encima ? Tema.uva-alta : Tema.uva)
+        : clase == "peligro" ? (root.encima ? #ff6b8a : #ff4d6d)
+        : plano ? (root.encima ? Tema.elegida : transparent)
+        : (root.encima ? Tema.tecla-viva : Tema.tecla);
+    property <color> letra-color: !root.activo ? Tema.suave
+        : clase == "accion" ? Tema.menta-tinta
+        : clase == "marca" || clase == "peligro" ? white
+        : Tema.tinta;
+
+    // El número entra desde abajo, con un saltito, cada vez que cambia.
+    property <int> cambios;
+    property <float> vistos: cambios;
+    animate vistos { duration: 340ms; easing: spring(0.55); enabled: !Movimiento.quieto; }
+    changed numero => { self.cambios += 1; }
+
+    width: ancho;
+    height: alto + alza;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    radio: grande ? 18px : Tema.radio-control;
+    accessible-role: button;
+    accessible-label: leido;
+    accessible-enabled: root.activo;
+    accessible-action-default => { if (root.activo) { root.pulsado(); } }
+
+    // Sombra dura.
+    if root.alza > 0: Rectangle {
+        y: root.alza;
+        height: root.alto;
+        border-radius: root.radio;
+        background: Tema.sombra-dura;
+    }
+    Rectangle {
+        y: root.sube;
+        height: root.alto;
+        border-radius: root.radio;
+        background: root.relleno;
+        border-width: root.plano ? 0px : Tema.borde;
+        border-color: root.activo ? Tema.contorno : Tema.linea;
+        animate background { duration: 120ms; }
+
+        rotulo := Text {
+            x: (parent.width - self.width - (root.numero == "" ? 0px : pildora.width + 10px)) / 2;
+            height: 100%;
+            text: root.texto == "" ? root.icono : root.texto;
+            font-family: root.texto == "" ? "Segoe Fluent Icons" : Tema.letra;
+            font-size: root.letra;
+            font-weight: root.texto == "" ? 400 : root.grande ? 800 : 650;
+            color: root.letra-color;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+        // El número va en su propia pastilla de tinta.
+        pildora := Rectangle {
+            visible: root.numero != "";
+            x: rotulo.x + rotulo.width + 10px;
+            y: (parent.height - self.height) / 2 + 10px * (root.cambios - root.vistos);
+            width: max(self.height, cifra.preferred-width + 14px);
+            height: root.letra + 10px;
+            border-radius: self.height / 2;
+            background: root.activo ? Tema.contorno : Tema.linea;
+            opacity: 1 - min(1, root.cambios - root.vistos);
+            cifra := Text {
+                text: root.numero;
+                font-family: Tema.letra;
+                font-size: root.letra - 2px;
+                font-weight: 800;
+                color: root.activo ? (root.clase == "accion" ? Tema.menta : white) : Tema.suave;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+        }
+    }
+}
+
+// Un hueco que, al marcarlo, se llena con una pegatina uva que salta.
+export component Casilla inherits Pulsable {
+    in property <bool> marcada;
+    in property <string> texto;
+    property <float> puesta: marcada ? 1 : 0;
+    animate puesta { duration: 340ms; easing: spring(0.55); enabled: !Movimiento.quieto; }
+
+    width: 44px;
+    height: 44px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    radio: 12px;
+    accessible-role: checkbox;
+    accessible-label: texto;
+    accessible-checkable: true;
+    accessible-checked: marcada;
+    accessible-action-default => { root.pulsado(); }
+
+    Rectangle {
+        x: 7px;
+        y: 7px;
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        border-width: Tema.borde;
+        border-color: root.encima ? Tema.foco-filo : Tema.aro;
+        background: Tema.hueco;
+    }
+    if root.puesta > 0.01: Rectangle {
+        property <length> l: 30px * clamp(root.puesta, 0, 1.15);
+        x: 22px - self.l / 2;
+        y: 21px - self.l / 2 + (root.hundido ? 2px : 0px);
+        width: self.l;
+        height: self.l;
+        Rectangle { y: 3px; border-radius: 10px; background: Tema.sombra-dura; }
+        Rectangle {
+            border-radius: 10px;
+            background: Tema.uva;
+            border-width: Tema.borde;
+            border-color: Tema.contorno;
+            // Dos veces, casi en el mismo sitio: el símbolo suelto es demasiado fino.
+            for d in [0px, 0.8px]: Icono { x: d; width: 100%; height: 100%; text: Simbolo.hecho; color: white; font-size: 15px * clamp(root.puesta, 0.4, 1); }
+        }
+    }
+}
+
+// El icono del programa sobre una pegatina blanca. Sin él, una pegatina de color con un símbolo o una inicial.
+export component Ficha inherits Rectangle {
+    in property <color> tono;
+    in property <string> inicial;
+    in property <string> icono;
+    in property <image> imagen;
+    in property <length> lado: 46px;
+    property <bool> con-imagen: imagen.width > 0;
+    property <length> alza: lado >= 40px ? 3px : 2px;
+    width: lado;
+    height: lado;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    Rectangle { y: root.alza; height: root.height - root.alza; border-radius: root.lado * 0.3; background: Tema.sombra-dura; }
+    Rectangle {
+        height: root.height - root.alza;
+        border-radius: root.lado * 0.3;
+        background: root.con-imagen ? Tema.superficie : root.tono;
+        border-width: max(1.5px, Tema.borde * min(1, root.lado / 40px));
+        border-color: Tema.contorno;
+        // Punto por punto: cada icono se pide ya a su tamaño.
+        if root.con-imagen: Image { width: root.imagen.width * 1phx; height: root.imagen.height * 1phx; source: root.imagen; accessible-role: none; }
+        if !root.con-imagen && root.icono != "": Icono { text: root.icono; color: white; font-size: root.lado * 0.46; }
+        if !root.con-imagen && root.icono == "": Text { text: root.inicial; color: white; font-family: Tema.letra-titulo; font-size: root.lado * 0.46; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
+    }
+}
+
+// Hundido, al revés que los botones.
+export component Campo inherits Rectangle {
+    in-out property <string> texto <=> entrada.text;
+    in property <string> pista;
+    in property <string> nombre: pista;
+    in property <string> icono;
+    callback cambiado(string);
+    property <length> margen: icono == "" ? 15px : 42px;
+
+    height: 44px;
+    vertical-stretch: 0;
+    border-radius: Tema.radio-control;
+    border-width: entrada.has-focus ? 2.5px : Tema.borde;
+    border-color: entrada.has-focus ? Tema.foco-filo : Tema.contorno;
+    background: Tema.hueco;
+    animate border-color { duration: 140ms; }
+
+    TouchArea { mouse-cursor: text; clicked => { entrada.focus(); } }
+    if root.icono != "": Icono { x: 14px; width: 18px; text: root.icono; color: entrada.has-focus ? Tema.foco-filo : Tema.suave; }
+    Rectangle {
+        x: root.margen;
+        width: parent.width - root.margen - 14px;
+        clip: true;
+        if entrada.text == "": Letra { x: 0; width: 100%; height: 100%; text: root.pista; color: Tema.suave; vertical-alignment: center; overflow: elide; }
+        entrada := TextInput {
+            property <length> corre: 0px;
+            x: min(0px, max(parent.width - self.width - self.text-cursor-width, self.corre));
+            width: max(parent.width - self.text-cursor-width, self.preferred-width);
+            height: 100%;
+            vertical-alignment: center;
+            font-family: Tema.letra;
+            font-size: 15px;
+            color: Tema.tinta;
+            selection-background-color: Tema.uva;
+            selection-foreground-color: white;
+            accessible-label: root.nombre;
+            edited => { root.cambiado(self.text); }
+            cursor-position-changed(p) => {
+                if (p.x + self.x < 10px) { self.corre = 10px - p.x; }
+                else if (p.x + self.x > parent.width - 10px) { self.corre = parent.width - p.x - 10px; }
+            }
+        }
+    }
+}
+
+// Marca dónde estás: una pegatina uva.
+export component Pastilla inherits Rectangle {
+    in property <length> radio: Tema.radio-control;
+    Rectangle { y: 3px; border-radius: root.radio; background: Tema.sombra-dura; }
+    Rectangle { height: root.height - 3px; border-radius: root.radio; background: Tema.uva; border-width: Tema.borde; border-color: Tema.contorno; }
+}
+
+// Dos o tres opciones en un raíl; la pastilla se desliza con un muelle a la elegida.
+export component Opciones inherits Rectangle {
+    in property <[string]> opciones;
+    in-out property <int> elegida;
+    in property <length> paso: 116px;
+    callback cambiada();
+    width: paso * opciones.length + 10px;
+    height: 46px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    border-radius: Tema.radio-control + 2px;
+    background: Tema.hueco;
+    border-width: Tema.borde;
+    border-color: Tema.contorno;
+    Pastilla {
+        x: 5px + root.elegida * root.paso;
+        y: 5px;
+        width: root.paso;
+        height: 35px;
+        radio: 11px;
+        animate x { duration: 420ms; easing: spring(0.25); enabled: !Movimiento.quieto; }
+    }
+    for o[i] in root.opciones: opcion := Pulsable {
+        x: 5px + i * root.paso;
+        y: 5px;
+        width: root.paso;
+        height: 32px;
+        radio: 11px;
+        accessible-role: radio-button;
+        accessible-label: o;
+        accessible-checkable: true;
+        accessible-checked: root.elegida == i;
+        accessible-action-default => { opcion.pulsado(); }
+        pulsado => { if (root.elegida != i) { root.elegida = i; root.cambiada(); } }
+        Letra { text: o; font-size: 14px; font-weight: root.elegida == i ? 700 : 500; color: root.elegida == i ? white : Tema.tinta; horizontal-alignment: center; vertical-alignment: center; animate color { duration: 200ms; } }
+    }
+}
+
+// Muestras de color para elegir el acento: una pegatina redonda por color.
+export component Muestras inherits HorizontalLayout {
+    in property <[{ nombre: string, tono: color }]> colores;
+    in-out property <int> elegida;
+    callback cambiada();
+    spacing: 10px;
+    alignment: end;
+    for c[i] in root.colores: muestra := Pulsable {
+        width: 38px;
+        height: 38px;
+        radio: 19px;
+        accessible-role: radio-button;
+        accessible-label: c.nombre;
+        accessible-checkable: true;
+        accessible-checked: root.elegida == i;
+        accessible-action-default => { muestra.pulsado(); }
+        pulsado => { if (root.elegida != i) { root.elegida = i; root.cambiada(); } }
+        Rectangle { y: 3px; height: 35px; border-radius: 17.5px; background: Tema.sombra-dura; }
+        Rectangle {
+            y: muestra.hundido ? 3px : muestra.encima ? -1px : 0px;
+            height: 35px;
+            border-radius: 17.5px;
+            background: c.tono;
+            border-width: Tema.borde;
+            border-color: Tema.contorno;
+            animate y { duration: 200ms; easing: spring(0.45); enabled: !Movimiento.quieto; }
+            if root.elegida == i: Icono { text: Simbolo.hecho; color: white; font-size: 15px; }
+        }
+    }
+}
