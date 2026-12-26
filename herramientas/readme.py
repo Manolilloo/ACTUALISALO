@@ -55,4 +55,4 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
     # La misma esquina de la ventana con cada color.
     trozos = "".join(f'<div style="border:3px solid #1d0f5c;border-radius:18px;background:url({foto(f)}) 0 0/860px auto"></div>'
                      for f in ("lista-claro", "color-chicle", "color-mar", "color-bosque"))
-    pinta(f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;width:900px;height:597px">{trozos}</div>', CLARO, 900, 597, "colores", t)
+    pinta(f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;width:900px;height:665px">{trozos}</div>', CLARO, 900, 665, "colores", t)

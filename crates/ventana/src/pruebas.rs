@@ -487,6 +487,25 @@ fn se_dibuja_y_se_maneja() {
     b.clic(120.0, 434.0);
     assert_eq!(b.v.get_vista(), 1, "Ajustes");
 
+    // «Invítame a un café» avisa y no cambia de pantalla. Aquí no abre el navegador.
+    let veces = Rc::new(Cell::new(0));
+    let suyas = veces.clone();
+    b.v.on_apoyar(move || suyas.set(suyas.get() + 1));
+    b.raton(120.0, 490.0);
+    b.espera(500);
+    b.foto("d-apoyar-encima");
+    b.clic(120.0, 490.0);
+    assert_eq!((veces.get(), b.v.get_vista()), (1, 1), "el botón de apoyar");
+    b.raton(700.0, 470.0);
+    b.espera(1000);
+    assert_eq!(b.espera(2000), 0, "el botón de apoyar se mueve solo");
+    // Los tamaños justos: el lateral no se pisa.
+    for (ancho, alto) in [(720, 460), (720, 500), (900, 600), (1180, 660)] {
+        b.medir(ancho, alto);
+        b.foto(&format!("d-lateral-{ancho}x{alto}"));
+    }
+    b.medir(1180, 780);
+
     // Nada de esto busca ni instala.
     con_app(|a| assert!(a.cancelar.is_none() && a.lote.is_none()));
 }

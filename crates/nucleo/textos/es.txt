@@ -398,6 +398,8 @@ aviso.spotify_sin_version = Spotify se ha abierto, pero no confirma su versión.
 # Ventana: actualizar
 ui.actualizar = Actualizar
 ui.historial = Historial
+ui.apoyar = Invítame a un café
+ui.apoyar_leido = Invítame a un café: apoya el proyecto en Ko-fi. Se abre en el navegador
 ui.lote_preparando = Comprobando…
 ui.lote_revisar = Esto es lo que se va a actualizar
 ui.lote_revisar_abiertas = Hay apps abiertas y para actualizarlas se van a cerrar. Guarda antes tu trabajo. Si alguna te pregunta algo, se deja abierta y no se actualiza

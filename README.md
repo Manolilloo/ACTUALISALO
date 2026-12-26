@@ -79,6 +79,10 @@ Necesita Windows 11 de 64 bits (x64) y WinGet, que ya viene con él.
 - Solo pide permisos de administrador para instalar, y con un programa aparte que solo sabe hacer eso.
 - Sin cuentas, sin anuncios y sin recoger datos. Tu historial se queda en tu PC.
 
+## Apoyar el proyecto
+
+ACTUALISALO es gratis. Si te ahorra tiempo, puedes [invitarme a un café en Ko-fi](https://ko-fi.com/manolilloo). También está en la app, debajo de Ajustes: solo abre esa página en tu navegador.
+
 ## Para curiosos
 
 <details>
