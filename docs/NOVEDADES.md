@@ -2,6 +2,11 @@
 
 Al publicar, cada apartado sale como notas de esa versión, y la app las enseña al actualizarse.
 
+## 0.3.1
+
+- «Invítame a un café», debajo de Ajustes, por si quieres apoyar el proyecto
+- En ventanas bajitas, el lateral se aprieta para que quepa todo
+
 ## 0.3.0
 
 - Se actualiza sola: baja la versión nueva y la pone al cerrar

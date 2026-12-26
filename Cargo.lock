@@ -128,7 +128,7 @@ dependencies = [
 
 [[package]]
 name = "actualisalo-cli"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "nucleo",
  "serde_json",
@@ -447,7 +447,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "auxiliar"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "instalar",
  "windows 0.101.0",
@@ -2177,7 +2177,7 @@ checksum = "36eee07d8e02bd95bf52b2e642cf13d33701b94c6e4b04fbf1d1fb07e9cb19e7"
 
 [[package]]
 name = "instalar"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2666,7 +2666,7 @@ dependencies = [
 
 [[package]]
 name = "nucleo"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "instalar",
  "rusqlite",
@@ -4669,7 +4669,7 @@ checksum = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
 
 [[package]]
 name = "ventana"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "nucleo",
  "slint",
@@ -5498,7 +5498,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 
 [[package]]
 name = "winget-com"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "windows-collections 0.101.0",
  "windows-core 0.101.0",
