@@ -190,6 +190,13 @@ fn conectar(v: &Ventana, datos: Option<Datos>) {
     });
     v.on_actualizar(|| con_app(App::preparar));
     v.on_historial(|| con_app(App::ver_historial));
+    // Un doble clic no abre dos pestañas.
+    let ultima = std::cell::Cell::new(None::<std::time::Instant>);
+    v.on_apoyar(move || {
+        if ultima.replace(Some(std::time::Instant::now())).is_none_or(|u| u.elapsed().as_secs() >= 2) {
+            con_app(|a| a.mostrar_error(abrir::abrir_enlace(abrir::APOYAR)));
+        }
+    });
     v.on_lote_marcar(|id, si| con_app(|a| a.incluir(&id, si)));
     v.on_lote_pulsar(|boton| con_app(|a| a.pulsar(&boton)));
     v.window().on_close_requested(|| con_app(App::al_cerrar));

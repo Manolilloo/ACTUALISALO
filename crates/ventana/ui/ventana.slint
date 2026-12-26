@@ -70,11 +70,17 @@ component Nav inherits Pulsable {
     in property <color> tono;
     in property <bool> elegido;
     in property <bool> junto;
+    // Lo que oye quien usa lector de pantalla, si el texto no basta.
+    in property <string> leido: cuantas == "" ? texto : texto + ", " + cuantas;
+    // Abre algo fuera, no una sección: no queda elegido y su icono da un saltito al pasar por encima.
+    in property <bool> suelto;
+    property <length> salto: root.suelto && root.encima && !root.hundido && !Movimiento.quieto ? -3px : 0px;
+    animate salto { duration: 340ms; easing: spring(0.55); enabled: !Movimiento.quieto; }
     radio: 14px;
     opacity: root.activo ? 1 : 0.55;
     accessible-role: button;
-    accessible-label: cuantas == "" ? texto : texto + ", " + cuantas;
-    accessible-checkable: true;
+    accessible-label: leido;
+    accessible-checkable: !suelto;
     accessible-checked: elegido;
     accessible-enabled: root.activo;
     accessible-action-default => { if (root.activo) { root.pulsado(); } }
@@ -85,7 +91,14 @@ component Nav inherits Pulsable {
         padding-right: 11px;
         spacing: root.junto ? 8px : 11px;
         animate x { duration: 160ms; easing: ease-out; }
-        VerticalLayout { alignment: center; Ficha { lado: root.junto ? 26px : 30px; icono: root.icono; tono: root.tono; } }
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: ficha.lado;
+                height: ficha.lado;
+                ficha := Ficha { y: root.salto; lado: root.junto ? 26px : 30px; icono: root.icono; tono: root.tono; }
+            }
+        }
         Letra { text: root.texto; font-size: root.junto ? 13px : 15px; font-weight: root.elegido ? 750 : 550; color: root.elegido ? white : Tema.tinta; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; animate color { duration: 200ms; } }
         if root.cuantas != "": Rectangle {
             width: max(self.height, numero.preferred-width + 14px);
@@ -481,6 +494,7 @@ export component Ventana inherits Window {
     callback ajustes-cambiados();
     callback actualizar();
     callback historial();
+    callback apoyar();
     callback lote-marcar(string, bool);
     callback lote-pulsar(string);
     // Barra propia: la ventana no lleva el marco de Windows.
@@ -558,7 +572,8 @@ export component Ventana inherits Window {
 
             // ---- Lateral ----
             Cristal {
-                property <length> alto-nav: root.junto ? 35px : 47px;
+                // Con poca altura se aprietan: lo que no se ha podido comprobar tiene que caber siempre debajo.
+                property <length> alto-nav: root.junto ? (root.height < 500px ? 32px : 35px) : root.height < 660px ? 41px : 47px;
                 property <length> cima: root.junto ? 46px : 64px;
                 property <length> segunda: cima + root.secciones.length * alto-nav + (root.junto ? 6px : 14px);
                 property <int> donde: root.vista == 3 ? -2 : root.vista == 1 ? -1 : root.vista == 4 ? -3 : root.seccion;
@@ -618,13 +633,27 @@ export component Ventana inherits Window {
                     tono: Tema.uva-honda;
                     pulsado => { root.vista = 1; }
                 }
+                Nav {
+                    x: 11px;
+                    y: parent.segunda + 2 * parent.alto-nav;
+                    width: parent.width - 22px;
+                    height: parent.alto-nav - 3px;
+                    junto: root.junto;
+                    activo: root.vista != 2;
+                    suelto: true;
+                    texto: T.t("ui.apoyar");
+                    leido: T.t("ui.apoyar_leido");
+                    icono: self.encima ? Simbolo.corazon : Simbolo.taza;
+                    tono: Tema.rubor-hondo;
+                    pulsado => { root.apoyar(); }
+                }
 
                 // Abajo: el resumen y un botón de verdad para ver qué se ha comprobado.
                 if root.resumen != "": pie := VerticalLayout {
                     x: 8px;
                     y: parent.height - self.height - 8px;
                     width: parent.width - 16px;
-                    height: min(self.preferred-height, parent.height - parent.segunda - 2 * parent.alto-nav - 10px);
+                    height: min(self.preferred-height, parent.height - parent.segunda - 3 * parent.alto-nav - 10px);
                     padding-left: 4px;
                     padding-right: 4px;
                     padding-bottom: 4px;

@@ -7,6 +7,8 @@ use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
 pub const DRIVERS_NVIDIA: &str = "https://www.nvidia.com/drivers/";
+/// «Invítame a un café», en el lateral. Solo se abre al pulsarlo.
+pub const APOYAR: &str = "https://ko-fi.com/manolilloo";
 
 /// Ruta de NVIDIA App si está instalada.
 pub fn nvidia_app() -> Option<PathBuf> {
@@ -98,6 +100,7 @@ mod pruebas {
     #[test]
     fn solo_enlaces_https() {
         assert!(enlace_valido("https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2"));
+        assert!(enlace_valido(APOYAR));
         for u in ["http://a.com", "file:///C:/x.exe", "https://", r"https://a\b", "https://a b", "javascript:1", r"C:\x.exe", "https://a\"b"] {
             assert!(!enlace_valido(u), "{u}");
         }
