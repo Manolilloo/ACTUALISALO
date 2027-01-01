@@ -2,6 +2,10 @@
 
 Al publicar, cada apartado sale como notas de esa versión, y la app las enseña al actualizarse.
 
+## 0.4.0
+
+- «Avisar de un fallo», debajo de Ajustes: cuenta qué falla o qué le falta y me llega directo, sin crear cuentas
+
 ## 0.3.1
 
 - «Invítame a un café», debajo de Ajustes, por si quieres apoyar el proyecto
