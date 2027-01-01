@@ -197,6 +197,28 @@ fn conectar(v: &Ventana, datos: Option<Datos>) {
             con_app(|a| a.mostrar_error(abrir::abrir_enlace(abrir::APOYAR)));
         }
     });
+    let w = v.as_weak();
+    v.on_avisar(move |idea, texto, nombre| {
+        let Some(v) = w.upgrade().filter(|v| v.get_aviso_estado() != 1) else { return };
+        v.set_aviso_estado(1);
+        let w = w.clone();
+        let hilo = std::thread::Builder::new().name("buzon".into()).spawn(move || {
+            let r = nucleo::red::avisar(idea, &texto, &nombre);
+            let _ = w.upgrade_in_event_loop(move |v| match r {
+                Ok(()) => {
+                    v.set_aviso_texto("".into());
+                    v.set_aviso_estado(2);
+                }
+                Err(por_que) => {
+                    v.set_aviso_nota(if por_que.is_empty() { nucleo::textos::t("ui.avisar_sin_red").into() } else { por_que.into() });
+                    v.set_aviso_estado(3);
+                }
+            });
+        });
+        if hilo.is_err() {
+            v.set_aviso_estado(0);
+        }
+    });
     v.on_lote_marcar(|id, si| con_app(|a| a.incluir(&id, si)));
     v.on_lote_pulsar(|boton| con_app(|a| a.pulsar(&boton)));
     v.window().on_close_requested(|| con_app(App::al_cerrar));

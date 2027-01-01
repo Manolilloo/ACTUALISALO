@@ -1,7 +1,7 @@
 // La ventana. Ningún texto va aquí: todos salen de textos/es.txt.
 import { AboutSlint, ListView, Palette, ScrollView } from "std-widgets.slint";
 import { Gusto, Luz, Movimiento, Pintura, Simbolo, T, Tema, Icono, Letra } from "estilo.slint";
-import { Boton, Campo, Cristal, Ficha, Muestras, Opciones, Pastilla, Pulsable } from "piezas.slint";
+import { Boton, Campo, CampoLargo, Cristal, Ficha, Muestras, Opciones, Pastilla, Pulsable } from "piezas.slint";
 import { Fila, FilaUi, Paso, PasoUi, Titulo } from "filas.slint";
 import { Animo, Marca, Salo } from "salo.slint";
 
@@ -495,6 +495,13 @@ export component Ventana inherits Window {
     callback actualizar();
     callback historial();
     callback apoyar();
+    // Avisar de un fallo. Estado: 0 escribiendo, 1 enviando, 2 enviado, 3 no ha podido ser.
+    callback avisar(bool, string, string);
+    in-out property <int> aviso-estado;
+    in-out property <string> aviso-texto;
+    in-out property <string> aviso-nombre;
+    in-out property <string> aviso-nota;
+    property <int> aviso-tipo;
     callback lote-marcar(string, bool);
     callback lote-pulsar(string);
     // Barra propia: la ventana no lleva el marco de Windows.
@@ -576,7 +583,7 @@ export component Ventana inherits Window {
                 property <length> alto-nav: root.junto ? (root.height < 500px ? 32px : 35px) : root.height < 660px ? 41px : 47px;
                 property <length> cima: root.junto ? 46px : 64px;
                 property <length> segunda: cima + root.secciones.length * alto-nav + (root.junto ? 6px : 14px);
-                property <int> donde: root.vista == 3 ? -2 : root.vista == 1 ? -1 : root.vista == 4 ? -3 : root.seccion;
+                property <int> donde: root.vista == 3 ? -2 : root.vista == 1 ? -1 : root.vista == 4 ? -3 : root.vista == 5 ? -4 : root.seccion;
                 x: root.margen;
                 y: root.margen;
                 width: root.lado;
@@ -588,7 +595,7 @@ export component Ventana inherits Window {
                 Pastilla {
                     visible: parent.donde != -3;
                     x: 11px;
-                    y: (parent.donde == -2 ? parent.segunda : parent.donde == -1 ? parent.segunda + parent.alto-nav : parent.cima + parent.donde * parent.alto-nav) + 1px;
+                    y: (parent.donde == -2 ? parent.segunda : parent.donde == -1 ? parent.segunda + parent.alto-nav : parent.donde == -4 ? parent.segunda + 2 * parent.alto-nav : parent.cima + parent.donde * parent.alto-nav) + 1px;
                     width: parent.width - 22px;
                     height: parent.alto-nav - 4px;
                     animate y { duration: 420ms; easing: spring(0.25); enabled: !Movimiento.quieto; }
@@ -640,6 +647,19 @@ export component Ventana inherits Window {
                     height: parent.alto-nav - 3px;
                     junto: root.junto;
                     activo: root.vista != 2;
+                    elegido: parent.donde == -4;
+                    texto: T.t("ui.avisar");
+                    icono: Simbolo.carta;
+                    tono: Tema.uva-honda;
+                    pulsado => { root.vista = 5; }
+                }
+                Nav {
+                    x: 11px;
+                    y: parent.segunda + 3 * parent.alto-nav;
+                    width: parent.width - 22px;
+                    height: parent.alto-nav - 3px;
+                    junto: root.junto;
+                    activo: root.vista != 2;
                     suelto: true;
                     texto: T.t("ui.apoyar");
                     leido: T.t("ui.apoyar_leido");
@@ -653,7 +673,7 @@ export component Ventana inherits Window {
                     x: 8px;
                     y: parent.height - self.height - 8px;
                     width: parent.width - 16px;
-                    height: min(self.preferred-height, parent.height - parent.segunda - 3 * parent.alto-nav - 10px);
+                    height: min(self.preferred-height, parent.height - parent.segunda - 4 * parent.alto-nav - 10px);
                     padding-left: 4px;
                     padding-right: 4px;
                     padding-bottom: 4px;
@@ -865,7 +885,7 @@ export component Ventana inherits Window {
                     }
                 }
 
-                if root.vista == 1 || root.vista == 4: hoja-ajustes := ScrollView {
+                if root.vista == 1 || root.vista == 4 || root.vista == 5: hoja-ajustes := ScrollView {
                     x: max(0px, (parent.width - 840px) / 2);
                     width: min(parent.width, 840px);
                     height: 100%;
@@ -884,7 +904,7 @@ export component Ventana inherits Window {
                         padding-bottom: 20px;
                         spacing: 14px;
 
-                        Cabeza { titulo: T.t(root.vista == 1 ? "ui.ajustes" : "ui.comprobado"); nota: root.vista == 1 ? "" : root.estado; letra: root.junto ? 26px : 32px; }
+                        Cabeza { titulo: T.t(root.vista == 1 ? "ui.ajustes" : root.vista == 5 ? "ui.avisar" : "ui.comprobado"); nota: root.vista != 4 ? "" : root.estado; letra: root.junto ? 26px : 32px; }
 
                         if root.error != "": Apunte { texto <=> root.error; }
                         if root.vista == 1 && root.propia-titulo != "": Noticia { titulo <=> root.propia-titulo; nota: root.propia-nota; lista: root.propia-lista; poner => { root.propia-poner(); } }
@@ -1055,6 +1075,20 @@ export component Ventana inherits Window {
                             }
                         }
 
+                        if root.vista == 5: VerticalLayout {
+                            spacing: 14px;
+                            Text { text: T.t("ui.avisar_nota"); color: Tema.tinta; font-size: 15px; wrap: word-wrap; }
+                            HorizontalLayout { alignment: start; Opciones { opciones: [T.t("ui.avisar_fallo"), T.t("ui.avisar_idea")]; elegida <=> root.aviso-tipo; } }
+                            CampoLargo { pista: T.t("ui.avisar_mensaje"); texto <=> root.aviso-texto; cambiado => { if (root.aviso-estado != 1) { root.aviso-estado = 0; } } }
+                            Campo { pista: T.t("ui.avisar_nombre"); texto <=> root.aviso-nombre; }
+                            Text { text: T.t("ui.avisar_que"); color: Tema.suave; font-size: 13px; wrap: word-wrap; }
+                            HorizontalLayout {
+                                alignment: start;
+                                spacing: 12px;
+                                Boton { texto: T.t(root.aviso-estado == 1 ? "ui.avisar_enviando" : "ui.avisar_enviar"); activo: root.aviso-estado != 1 && root.aviso-texto.character-count >= 4; pulsado => { root.avisar(root.aviso-tipo == 1, root.aviso-texto, root.aviso-nombre); } }
+                            }
+                            if root.aviso-estado >= 2: Text { text: root.aviso-estado == 2 ? T.t("ui.avisar_gracias") : root.aviso-nota; color: root.aviso-estado == 2 ? Tema.bien : Tema.cuidado; font-size: 14px; font-weight: 600; wrap: word-wrap; accessible-live-region: polite; }
+                        }
                         if root.vista == 4: Text { text: root.cobertura; color: Tema.tinta; font-size: 15px; wrap: word-wrap; }
                         if root.vista == 4: Cristal {
                             height: root.proveedores.length * 56px;

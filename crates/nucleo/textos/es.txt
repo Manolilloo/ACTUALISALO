@@ -398,6 +398,17 @@ aviso.spotify_sin_version = Spotify se ha abierto, pero no confirma su versión.
 # Ventana: actualizar
 ui.actualizar = Actualizar
 ui.historial = Historial
+ui.avisar = Avisar de un fallo
+ui.avisar_nota = Cuenta qué hacías y qué ha pasado, o qué le falta a ACTUALISALO. Me llega directo y se intenta arreglar en la próxima versión.
+ui.avisar_fallo = Un fallo
+ui.avisar_idea = Una idea
+ui.avisar_mensaje = Tu mensaje
+ui.avisar_nombre = Tu nombre, si quieres
+ui.avisar_que = Se envía lo que has escrito, la versión de ACTUALISALO y «Windows 11». Nada de tus programas.
+ui.avisar_enviar = Enviar
+ui.avisar_enviando = Enviando…
+ui.avisar_gracias = Enviado. ¡Gracias!
+ui.avisar_sin_red = No se ha podido enviar. Lo que has escrito sigue aquí: prueba en un momento.
 ui.apoyar = Invítame a un café
 ui.apoyar_leido = Invítame a un café: apoya el proyecto en Ko-fi. Se abre en el navegador
 ui.lote_preparando = Comprobando…

@@ -297,7 +297,7 @@ fn se_dibuja_y_se_maneja() {
         b.v.invoke_elegir("".into());
         b.espera(600);
 
-        for (vista, nombre) in [(1, "5-ajustes"), (4, "6-comprobado")] {
+        for (vista, nombre) in [(1, "5-ajustes"), (4, "6-comprobado"), (5, "7-avisar")] {
             b.v.set_vista(vista);
             b.espera(1000);
             b.foto(&format!("{nombre}-{tema}"));
@@ -491,11 +491,28 @@ fn se_dibuja_y_se_maneja() {
     let veces = Rc::new(Cell::new(0));
     let suyas = veces.clone();
     b.v.on_apoyar(move || suyas.set(suyas.get() + 1));
-    b.raton(120.0, 490.0);
+    b.raton(120.0, 538.0);
     b.espera(500);
     b.foto("d-apoyar-encima");
-    b.clic(120.0, 490.0);
+    b.clic(120.0, 538.0);
     assert_eq!((veces.get(), b.v.get_vista()), (1, 1), "el botón de apoyar");
+
+    // «Avisar de un fallo»: se escribe y se envía una sola vez lo escrito. Aquí no sale a internet.
+    let cartas = Rc::new(std::cell::RefCell::new(vec![]));
+    let suyas = cartas.clone();
+    b.v.on_avisar(move |idea, texto, _| suyas.borrow_mut().push((idea, texto.to_string())));
+    b.clic(120.0, 490.0);
+    assert_eq!(b.v.get_vista(), 5, "Avisar de un fallo");
+    b.espera(1000);
+    b.clic(345.0, 505.0);
+    assert!(cartas.borrow().is_empty(), "sin escribir nada no se envía");
+    b.clic(700.0, 300.0);
+    for c in ["h", "o", "l", "a"] {
+        b.tecla(c);
+    }
+    b.clic(345.0, 505.0);
+    assert_eq!(*cartas.borrow(), [(false, "hola".to_string())], "se envía lo escrito");
+    b.v.set_vista(1);
     b.raton(700.0, 470.0);
     b.espera(1000);
     assert_eq!(b.espera(2000), 0, "el botón de apoyar se mueve solo");

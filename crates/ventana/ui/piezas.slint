@@ -294,6 +294,51 @@ export component Campo inherits Rectangle {
     }
 }
 
+// Campo de varias líneas: lo escrito baja solo para que se vea el cursor.
+export component CampoLargo inherits Rectangle {
+    in-out property <string> texto <=> entrada.text;
+    in property <string> pista;
+    callback cambiado();
+
+    height: 170px;
+    vertical-stretch: 0;
+    border-radius: Tema.radio-control;
+    border-width: entrada.has-focus ? 2.5px : Tema.borde;
+    border-color: entrada.has-focus ? Tema.foco-filo : Tema.contorno;
+    background: Tema.hueco;
+    animate border-color { duration: 140ms; }
+
+    TouchArea { mouse-cursor: text; clicked => { entrada.focus(); } }
+    Rectangle {
+        x: 15px;
+        y: 12px;
+        width: parent.width - 30px;
+        height: parent.height - 24px;
+        clip: true;
+        if entrada.text == "": Letra { x: 0; y: 0; width: 100%; text: root.pista; color: Tema.suave; }
+        entrada := TextInput {
+            property <length> corre: 0px;
+            single-line: false;
+            wrap: word-wrap;
+            x: 0;
+            y: min(0px, max(parent.height - self.height, self.corre));
+            width: parent.width;
+            height: max(parent.height, self.preferred-height);
+            font-family: Tema.letra;
+            font-size: 15px;
+            color: Tema.tinta;
+            selection-background-color: Tema.uva;
+            selection-foreground-color: white;
+            accessible-label: root.pista;
+            edited => { root.cambiado(); }
+            cursor-position-changed(p) => {
+                if (p.y + self.y < 0px) { self.corre = -p.y; }
+                else if (p.y + self.y > parent.height - 22px) { self.corre = parent.height - p.y - 22px; }
+            }
+        }
+    }
+}
+
 // Marca dónde estás: una pegatina uva.
 export component Pastilla inherits Rectangle {
     in property <length> radio: Tema.radio-control;
